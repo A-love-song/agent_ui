@@ -5,6 +5,7 @@ import React, {
   useRef,
   useCallback,
   useMemo,
+  useEffect,
   FormEvent,
   Fragment,
 } from "react";
@@ -68,6 +69,17 @@ export const ChatInterface = React.memo<ChatInterfaceProps>(({ assistant }) => {
 
   const [input, setInput] = useState("");
   const { scrollRef, contentRef } = useStickToBottom();
+
+  // A small tick state used to force periodic re-renders so that
+  // streamed messages become visible without a manual page refresh.
+  // This implements a lightweight polling/refresh every 1.5s.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTick((t) => t + 1);
+    }, 1500);
+    return () => clearInterval(id);
+  }, []);
 
   const {
     stream,
@@ -213,7 +225,7 @@ export const ChatInterface = React.memo<ChatInterfaceProps>(({ assistant }) => {
         showAvatar: data.message.type !== prevMessage?.type,
       };
     });
-  }, [messages, interrupt]);
+  }, [messages, interrupt, tick]);
 
   const groupedTodos = {
     in_progress: todos.filter((t) => t.status === "in_progress"),
