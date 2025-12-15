@@ -6,8 +6,10 @@ for conducting web research with strategic thinking and context management.
 
 from datetime import datetime
 
-from langchain.chat_models import init_chat_model
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
+import os
+# from langchain.chat_models import init_chat_model
+# from langchain_google_genai import ChatGoogleGenerativeAI
 from deepagents import create_deep_agent
 
 from research_agent.prompts import (
@@ -48,7 +50,21 @@ research_sub_agent = {
 # model = ChatGoogleGenerativeAI(model="gemini-3-pro-preview", temperature=0.0)
 
 # Model Claude 4.5
-model = init_chat_model(model="anthropic:claude-sonnet-4-5-20250929", temperature=0.0)
+# model = init_chat_model(model="anthropic:claude-sonnet-4-5-20250929", temperature=0.0)
+# 使用阿里云百炼 (Qwen-Max) 替代 Claude
+model = ChatOpenAI(
+    # 指定使用通义千问-Max模型，这是阿里目前最强的逻辑模型
+    model="qwen-max", 
+    
+    # 设为 0 让回答更严谨
+    temperature=0,
+    
+    # 【关键】强制指向阿里云的 OpenAI 兼容接口
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+    
+    # 显式读取环境变量中的 Key
+    api_key=os.environ.get("OPENAI_API_KEY")
+)
 
 # Create the agent
 agent = create_deep_agent(
